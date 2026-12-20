@@ -24,20 +24,90 @@ def _seed_nbo_db(tmp_path: Path) -> Path:
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "CUSTOMER_MASTER"
-    ws.append(["CUSTOMER_ID", "CUSTOMER_NAME", "CUSTOMER_SEGMENT", "OCCUPATION_CODE", "PROVINCE", "BRANCH_CODE", "CUSTOMER_STATUS"])
+    ws.append(
+        [
+            "CUSTOMER_ID",
+            "CUSTOMER_NAME",
+            "CUSTOMER_SEGMENT",
+            "OCCUPATION_CODE",
+            "PROVINCE",
+            "BRANCH_CODE",
+            "CUSTOMER_STATUS",
+        ]
+    )
     ws.append(["CIF1", "Vũ Quang Phong", "AFFLUENT", "GIAO_VIEN", "Đà Nẵng", "LPB004", "ACTIVE"])
 
     sig = wb.create_sheet("CUSTOMER_SIGNAL")
-    sig.append(["SIGNAL_ID", "CUSTOMER_ID", "SIGNAL_CODE", "SIGNAL_NAME", "SIGNAL_CATEGORY", "SIGNAL_SCORE", "SIGNAL_LEVEL", "SIGNAL_REASON", "PRIORITY_SCORE", "IS_ACTIVE"])
-    sig.append(["S1", "CIF1", "DIGITAL_ACTIVE", "Hoạt động digital cao", "DIGITAL", 89, "HIGH", "48 logins MTD", 98, "Y"])
+    sig.append(
+        [
+            "SIGNAL_ID",
+            "CUSTOMER_ID",
+            "SIGNAL_CODE",
+            "SIGNAL_NAME",
+            "SIGNAL_CATEGORY",
+            "SIGNAL_SCORE",
+            "SIGNAL_LEVEL",
+            "SIGNAL_REASON",
+            "PRIORITY_SCORE",
+            "IS_ACTIVE",
+        ]
+    )
+    sig.append(
+        [
+            "S1",
+            "CIF1",
+            "DIGITAL_ACTIVE",
+            "Hoạt động digital cao",
+            "DIGITAL",
+            89,
+            "HIGH",
+            "48 logins MTD",
+            98,
+            "Y",
+        ]
+    )
 
     nbo = wb.create_sheet("NEXT_BEST_OFFER")
-    nbo.append(["NBO_ID", "CUSTOMER_ID", "SIGNAL_ID", "SIGNAL_CODE", "OFFER_TYPE", "RECOMMENDED_PRODUCT_CODE", "RECOMMENDED_PRODUCT_NAME", "RECOMMENDED_CAMPAIGN_CODE", "RECOMMENDED_CAMPAIGN_NAME", "NBO_SCORE", "NBO_REASON", "ACTION_CHANNEL"])
-    nbo.append(["N1", "CIF1", "S1", "DIGITAL_ACTIVE", "PRODUCT", "CC_CASHBACK", "Thẻ tín dụng Cashback", "BILL_CASHBACK", "Hoàn tiền hóa đơn", 95, "Digital cao", "MOBILE_APP_PUSH"])
+    nbo.append(
+        [
+            "NBO_ID",
+            "CUSTOMER_ID",
+            "SIGNAL_ID",
+            "SIGNAL_CODE",
+            "OFFER_TYPE",
+            "RECOMMENDED_PRODUCT_CODE",
+            "RECOMMENDED_PRODUCT_NAME",
+            "RECOMMENDED_CAMPAIGN_CODE",
+            "RECOMMENDED_CAMPAIGN_NAME",
+            "NBO_SCORE",
+            "NBO_REASON",
+            "ACTION_CHANNEL",
+        ]
+    )
+    nbo.append(
+        [
+            "N1",
+            "CIF1",
+            "S1",
+            "DIGITAL_ACTIVE",
+            "PRODUCT",
+            "CC_CASHBACK",
+            "Thẻ tín dụng Cashback",
+            "BILL_CASHBACK",
+            "Hoàn tiền hóa đơn",
+            95,
+            "Digital cao",
+            "MOBILE_APP_PUSH",
+        ]
+    )
 
     pm = wb.create_sheet("PRODUCT_MASTER")
-    pm.append(["PRODUCT_CODE", "PRODUCT_NAME", "PRODUCT_TYPE", "TARGET_SEGMENT", "PRODUCT_DESCRIPTION"])
-    pm.append(["CC_CASHBACK", "Thẻ tín dụng Cashback", "CARD", "MASS/AFFLUENT", "Hoàn tiền chi tiêu"])
+    pm.append(
+        ["PRODUCT_CODE", "PRODUCT_NAME", "PRODUCT_TYPE", "TARGET_SEGMENT", "PRODUCT_DESCRIPTION"]
+    )
+    pm.append(
+        ["CC_CASHBACK", "Thẻ tín dụng Cashback", "CARD", "MASS/AFFLUENT", "Hoàn tiền chi tiêu"]
+    )
 
     cm = wb.create_sheet("CAMPAIGN_MASTER")
     cm.append(["CAMPAIGN_CODE", "CAMPAIGN_NAME", "TARGET_CATEGORY", "CAMPAIGN_DESCRIPTION"])
@@ -89,7 +159,9 @@ def _sample_payload() -> AIAnalysisPayload:
                 )
             ],
             insurance_or_installment_offer="Gói bảo hiểm du lịch / trả góp 0% khi mở thẻ.",
-            rm_talking_points=["Anh/chị đang dùng app rất thường xuyên, có thể nhận thêm hoàn tiền."],
+            rm_talking_points=[
+                "Anh/chị đang dùng app rất thường xuyên, có thể nhận thêm hoàn tiền."
+            ],
         ),
     )
 
@@ -122,7 +194,9 @@ def test_analyze_customer_persists_real_ai_result(tmp_path: Path):
 
     reloaded = get_latest_analysis("CIF1", db_path=db_file)
     assert reloaded is not None
-    assert reloaded.analysis.recommendations.product_recommendations[0].product_code == "CC_CASHBACK"
+    assert (
+        reloaded.analysis.recommendations.product_recommendations[0].product_code == "CC_CASHBACK"
+    )
 
 
 def test_analyze_customer_propagates_openai_error_without_saving(tmp_path: Path):

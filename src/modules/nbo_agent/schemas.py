@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field
 class AIInsight(BaseModel):
     summary: str = Field(..., description="Tóm tắt tổng quan khách hàng 2-3 câu bằng tiếng Việt")
     customer_segment_assessment: str = Field(..., description="Đánh giá phân khúc và giá trị KH")
-    lifestyle_analysis: str = Field(..., description="Phân tích phong cách sống & sở thích chi tiêu")
+    lifestyle_analysis: str = Field(
+        ..., description="Phân tích phong cách sống & sở thích chi tiêu"
+    )
     spending_behavior_analysis: str = Field(..., description="Phân tích xu hướng chi tiêu 180 ngày")
     engagement_status: Literal["HIGH_ENGAGEMENT", "STABLE", "DISENGAGEMENT_RISK"]
     engagement_signals: list[str] = Field(

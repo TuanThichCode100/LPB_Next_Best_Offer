@@ -87,7 +87,9 @@ def test_run_tool_chat_completion_executes_tool_and_returns_reply():
     reply, tools_used = run_tool_chat_completion(
         messages=[{"role": "user", "content": "Xem số dư"}],
         tools=[{"type": "function", "function": {"name": "get_balance", "parameters": {}}}],
-        tool_handlers={"get_balance": lambda customer_id: {"balance": 10_000_000, "id": customer_id}},
+        tool_handlers={
+            "get_balance": lambda customer_id: {"balance": 10_000_000, "id": customer_id}
+        },
         client=fake_client,
         model="gpt-4o-mini",
     )

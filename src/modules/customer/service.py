@@ -177,7 +177,8 @@ def get_customer_dashboard(
         tx_rows = (
             _rows_as_dicts(
                 conn,
-                "SELECT * FROM TRANSACTION_DATA WHERE CUSTOMER_ID = ? ORDER BY TRANSACTION_DATE DESC",
+                "SELECT * FROM TRANSACTION_DATA WHERE CUSTOMER_ID = ? "
+                "ORDER BY TRANSACTION_DATE DESC",
                 (customer_id,),
             )
             if _table_exists(conn, "TRANSACTION_DATA")
