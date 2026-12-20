@@ -37,7 +37,29 @@ def test_get_openai_client_raises_when_api_key_missing(monkeypatch):
     get_settings.cache_clear()
     monkeypatch.setenv("OPENAI_API_KEY", "")
     with pytest.raises(OpenAIClientError, match="OPENAI_API_KEY"):
-        get_openai_client(Settings(openai_api_key=""))
+        get_openai_client(Settings(llm_provider="openai", openai_api_key=""))
+
+
+def test_get_openai_client_raises_when_gemini_key_missing():
+    with pytest.raises(OpenAIClientError, match="GEMINI_API_KEY"):
+        get_openai_client(Settings(llm_provider="gemini", gemini_api_key=""))
+
+
+def test_get_openai_client_uses_gemini_openai_compatible_endpoint():
+    settings = Settings(
+        llm_provider="gemini",
+        gemini_api_key="AIza-test-key",
+        gemini_model="gemini-2.5-flash",
+    )
+    client = get_openai_client(settings)
+    assert "generativelanguage.googleapis.com" in str(client.base_url)
+    assert settings.active_model == "gemini-2.5-flash"
+    assert settings.has_active_api_key is True
+
+
+def test_get_openai_client_rejects_unknown_provider():
+    with pytest.raises(OpenAIClientError, match="LLM_PROVIDER"):
+        get_openai_client(Settings(llm_provider="unknown"))
 
 
 def test_parse_structured_completion_returns_parsed_model():

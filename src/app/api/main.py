@@ -43,7 +43,9 @@ def health() -> dict[str, str]:
     cfg = get_settings()
     return {
         "status": "ok",
-        "model": cfg.openai_model,
+        "provider": cfg.normalized_provider,
+        "model": cfg.active_model,
+        "api_key_configured": "yes" if cfg.has_active_api_key else "no",
         "openai_key_configured": "yes" if bool(cfg.openai_api_key.strip()) else "no",
     }
 

@@ -39,9 +39,7 @@ def _api_post(path: str, payload: dict[str, Any] | None = None, timeout: float =
 
 
 st.title("LP Bank — AI RM Copilot (Next Best Offer)")
-st.caption(
-    "Phân tích chi tiêu khách hàng & gợi ý sản phẩm/loyalty bằng OpenAI API thật (0% fallback)"
-)
+st.caption("Phân tích chi tiêu khách hàng & gợi ý sản phẩm/loyalty bằng LLM API thật (0% fallback)")
 
 # --- Sidebar: Sync & Customer Selection ---
 with st.sidebar:

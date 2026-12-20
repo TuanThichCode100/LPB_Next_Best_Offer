@@ -12,7 +12,7 @@ Demo AI Agent phân tích chi tiêu thẻ & gợi ý Next Best Offer cho Retail 
 ```bash
 uv sync
 cp .env.example .env
-# Điền OPENAI_API_KEY thật vào file .env
+# Chọn LLM_PROVIDER=gemini + điền GEMINI_API_KEY (hoặc LLM_PROVIDER=openai + OPENAI_API_KEY)
 ```
 
 Mở 2 terminal:

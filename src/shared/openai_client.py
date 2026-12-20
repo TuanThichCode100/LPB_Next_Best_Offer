@@ -9,17 +9,31 @@ from shared.config import Settings, get_settings
 T = TypeVar("T", bound=BaseModel)
 
 
+GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
 class OpenAIClientError(RuntimeError):
-    """Raised when OpenAI API configuration or calls fail. Zero fallback is allowed."""
+    """Raised when LLM API configuration or calls fail. Zero fallback is allowed."""
 
 
 def get_openai_client(settings: Settings | None = None) -> OpenAI:
     cfg = settings if settings is not None else get_settings()
-    if not cfg.openai_api_key or not cfg.openai_api_key.strip():
-        raise OpenAIClientError(
-            "Thiếu OPENAI_API_KEY trong file .env. Hệ thống không dùng chế độ fallback."
-        )
-    return OpenAI(api_key=cfg.openai_api_key.strip())
+    provider = cfg.normalized_provider
+    if provider == "openai":
+        if not cfg.openai_api_key or not cfg.openai_api_key.strip():
+            raise OpenAIClientError(
+                "Thiếu OPENAI_API_KEY trong file .env. Hệ thống không dùng chế độ fallback."
+            )
+        return OpenAI(api_key=cfg.openai_api_key.strip())
+    if provider == "gemini":
+        if not cfg.gemini_api_key or not cfg.gemini_api_key.strip():
+            raise OpenAIClientError(
+                "Thiếu GEMINI_API_KEY trong file .env. Hệ thống không dùng chế độ fallback."
+            )
+        return OpenAI(api_key=cfg.gemini_api_key.strip(), base_url=GEMINI_OPENAI_BASE_URL)
+    raise OpenAIClientError(
+        f"LLM_PROVIDER không hợp lệ: '{cfg.llm_provider}'. Chỉ chấp nhận 'openai' hoặc 'gemini'."
+    )
 
 
 def parse_structured_completion(
@@ -30,9 +44,9 @@ def parse_structured_completion(
     client: OpenAI | None = None,
     temperature: float = 0.2,
 ) -> T:
-    """Call OpenAI Structured Outputs and strictly raise OpenAIClientError on any failure."""
+    """Call LLM Structured Outputs and strictly raise OpenAIClientError on any failure."""
     cfg = get_settings()
-    chosen_model = model or cfg.openai_model
+    chosen_model = model or cfg.active_model
     oai = client if client is not None else get_openai_client(cfg)
     try:
         completion = oai.beta.chat.completions.parse(
@@ -42,7 +56,9 @@ def parse_structured_completion(
             temperature=temperature,
         )
     except Exception as exc:
-        raise OpenAIClientError(f"Lỗi gọi OpenAI API ({chosen_model}): {exc}") from exc
+        raise OpenAIClientError(
+            f"Lỗi gọi {cfg.normalized_provider.upper()} API ({chosen_model}): {exc}"
+        ) from exc
 
     message = completion.choices[0].message
     if getattr(message, "refusal", None):
@@ -65,7 +81,7 @@ def run_tool_chat_completion(
 ) -> tuple[str, list[str]]:
     """Run OpenAI chat completion with tool-calling loop. Strictly fails on API errors."""
     cfg = get_settings()
-    chosen_model = model or cfg.openai_model
+    chosen_model = model or cfg.active_model
     oai = client if client is not None else get_openai_client(cfg)
 
     conversation: list[dict[str, Any]] = list(messages)
@@ -83,7 +99,9 @@ def run_tool_chat_completion(
                 kwargs["tool_choice"] = "auto"
             completion = oai.chat.completions.create(**kwargs)
         except Exception as exc:
-            raise OpenAIClientError(f"Lỗi gọi OpenAI Chat API ({chosen_model}): {exc}") from exc
+            raise OpenAIClientError(
+                f"Lỗi gọi {cfg.normalized_provider.upper()} Chat API ({chosen_model}): {exc}"
+            ) from exc
 
         msg = completion.choices[0].message
         tool_calls = getattr(msg, "tool_calls", None)

@@ -80,7 +80,7 @@ def chat_with_copilot(
     """Run conversational RM Copilot backed by real OpenAI Tool Calling (0% fallback)."""
     # Validate customer exists upfront (raises CustomerNotFoundError -> HTTP 404).
     dash = get_customer_dashboard(customer_id, recent_limit=1, db_path=db_path)
-    model = get_settings().openai_model
+    model = get_settings().active_model
 
     system_msg = (
         f"{_SYSTEM_PROMPT}\n"

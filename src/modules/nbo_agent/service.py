@@ -135,7 +135,7 @@ def analyze_customer(
 ) -> CustomerAnalysisResult:
     """Always call real OpenAI Structured Outputs (0% fallback) and persist latest analysis."""
     ctx = get_customer_nbo_context(customer_id, db_path=db_path)
-    model = get_settings().openai_model
+    model = get_settings().active_model
 
     user_prompt = (
         "Hãy phân tích khách hàng dưới đây và đề xuất Next Best Offer (gồm sản phẩm, "
